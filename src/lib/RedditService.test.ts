@@ -7,6 +7,7 @@ describe('getGalleryImageUrl', () => {
 		const post: RedditPost = {
 			type: 'image',
 			author: 'test',
+			created_utc: 0,
 			domain: 'test.com',
 			id: '123',
 			name: 't3_123',
@@ -26,6 +27,7 @@ describe('getGalleryImageUrl', () => {
 		const post: RedditPost = {
 			type: 'gallery',
 			author: 'test',
+			created_utc: 0,
 			domain: 'test.com',
 			id: '123',
 			name: 't3_123',
@@ -44,6 +46,7 @@ describe('getGalleryImageUrl', () => {
 		const post: RedditPost = {
 			type: 'gallery',
 			author: 'test',
+			created_utc: 0,
 			domain: 'test.com',
 			id: '123',
 			name: 't3_123',
@@ -75,6 +78,7 @@ describe('getGalleryImageUrl', () => {
 		const post: RedditPost = {
 			type: 'gallery',
 			author: 'test',
+			created_utc: 0,
 			domain: 'test.com',
 			id: '123',
 			name: 't3_123',
@@ -111,6 +115,7 @@ describe('getGalleryImageUrl', () => {
 		const post: RedditPost = {
 			type: 'gallery',
 			author: 'test',
+			created_utc: 0,
 			domain: 'test.com',
 			id: '123',
 			name: 't3_123',

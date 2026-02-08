@@ -69,6 +69,7 @@ interface Cache {
 function parseRedditPost(rawPost: LegacyRedditPost): RedditPost {
 	const basePost = {
 		author: rawPost.author,
+		created_utc: rawPost.created_utc,
 		domain: rawPost.domain,
 		id: rawPost.id,
 		name: rawPost.name,

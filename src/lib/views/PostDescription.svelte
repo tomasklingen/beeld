@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { authorUrl, postUrl } from '$lib/RedditService'
 	import type { RedditPost } from '$lib/types/reddit'
+	import { timeAgo } from '$lib/utils/relativeTime'
 
 	let {
 		post,
@@ -26,6 +27,7 @@
 	<a class="title" href={postUrl(post)} target="_blank" rel="noreferrer">
 		{post.title}
 	</a>
+	<span class="time">• {timeAgo(post.created_utc)}</span>
 </div>
 
 <style>
@@ -58,5 +60,10 @@
 	.title {
 		text-overflow: ellipsis;
 		font-weight: 500;
+	}
+
+	.time {
+		opacity: var(--opacity-subtle);
+		white-space: nowrap;
 	}
 </style>

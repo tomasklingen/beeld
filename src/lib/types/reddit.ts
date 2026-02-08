@@ -1,6 +1,7 @@
 // Base interface for common Reddit post properties
 export interface BaseRedditPost {
 	author: string
+	created_utc: number
 	domain: string
 	id: string
 	name: `t${number}_${string}`
@@ -87,6 +88,7 @@ export const hasMediaContent = (post: RedditPost): boolean =>
 // Original interface for backwards compatibility during migration
 export interface LegacyRedditPost {
 	author: string
+	created_utc: number
 	domain: string
 	id: string
 	is_gallery: boolean
