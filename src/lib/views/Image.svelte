@@ -88,9 +88,7 @@
 
 <figure>
 	{#if proxiedThumbnail}
-		<div style:zIndex={-1}>
-			<BlurredImg {width} {height} src={proxiedThumbnail} blur={!loaded} {onclick} />
-		</div>
+		<BlurredImg {width} {height} src={proxiedThumbnail} blur={!loaded} {onclick} />
 	{/if}
 
 	{#if hasError || !proxiedSrc}
@@ -121,7 +119,9 @@
 		height: 100%;
 		position: relative;
 		margin: 0;
+		overflow: hidden;
 	}
+
 	img {
 		width: 100%;
 		height: 100%;
