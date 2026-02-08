@@ -4,19 +4,30 @@
 	import { updateSearchParams } from '$lib/navigation'
 	import { removeVisitedSub, visitedSubs } from '$lib/stores/redditHistory'
 
-	type LinkItem = {
+	interface SidebarLink {
 		href: string
 		label: string
+		subs?: string[]
 	}
 
 	const currentParams = $derived(parseListingParams(page.url.searchParams))
 	const showPeriod = $derived(currentParams.sorting === 'top')
 
-	const pinnedSubs: LinkItem[] = [
+	const pinnedLinks: SidebarLink[] = [
 		{ href: '/r/itookapicture', label: '/r/itookapicture' },
 		{ href: '/r/pics', label: '/r/pics' },
 		{ href: '/r/oldschoolcool', label: '/r/oldschoolcool' },
 		{ href: '/r/Pareidolia', label: '/r/Pareidolia' },
+		{
+			href: '/r/MinimalWallpaper+wallpaper+AbstractArt',
+			label: 'Desktop Wallpapers',
+			subs: ['MinimalWallpaper', 'wallpaper', 'AbstractArt'],
+		},
+		{
+			href: '/r/Amoledbackgrounds+MobileWallpaper+iWallpaper+VerticalWallpapers',
+			label: 'Mobile Wallpapers',
+			subs: ['Amoledbackgrounds', 'MobileWallpaper', 'iWallpaper', 'VerticalWallpapers'],
+		},
 	]
 
 	import { browser } from '$app/environment'
@@ -90,18 +101,25 @@
 		</div>
 
 		<nav>
-			<h2>Subreddits</h2>
 			<ul>
-				{#each pinnedSubs as link}
-					<li aria-current={page.url.pathname === link.href ? 'page' : undefined}>
-						<a href={link.href}>{link.label}</a>
+				{#each pinnedLinks as link}
+					<li
+						class:is-group={!!link.subs}
+						aria-current={page.url.pathname === link.href ? 'page' : undefined}
+					>
+						<a href={link.href} title={link.subs?.map((s) => `/r/${s}`).join(', ')}>
+							{#if link.subs}
+								<span class="group-icon">+</span>
+							{/if}
+							{link.label}
+						</a>
 					</li>
 				{/each}
+			</ul>
 
-				{#if $visitedSubs.length > 0}
-					<li class="history-header">
-						<h3>Recent</h3>
-					</li>
+			{#if $visitedSubs.length > 0}
+				<h2 class="history-header">Recent</h2>
+				<ul>
 					{#each $visitedSubs as item (item.sub)}
 						<li
 							class="history-item"
@@ -118,8 +136,8 @@
 							</button>
 						</li>
 					{/each}
-				{/if}
-			</ul>
+				</ul>
+			{/if}
 		</nav>
 	{/if}
 </aside>
@@ -200,26 +218,7 @@
 	}
 
 	nav {
-		padding: 1rem 0;
-	}
-
-	h2 {
-		font-size: 0.9rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		padding: 0 1rem;
-		margin: 0 0 0.5rem 0;
-		opacity: 0.7;
-	}
-
-	h3 {
-		font-size: 0.75rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
-		margin: 0;
-		opacity: 0.7;
+		padding: 0.5rem 0;
 	}
 
 	ul {
@@ -260,10 +259,30 @@
 		color: var(--color-theme-1);
 	}
 
+	.group-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.2em;
+		height: 1.2em;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.1);
+		font-size: 0.7em;
+		font-weight: 700;
+		margin-right: 0.4rem;
+		flex-shrink: 0;
+	}
+
 	.history-header {
-		padding: 1rem 1rem 0.25rem 1rem;
-		margin-top: 1rem;
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		padding: 0 1rem;
+		margin: 0.75rem 0 0.25rem 0;
+		opacity: 0.7;
 		border-top: 1px solid rgba(255, 255, 255, 0.1);
+		padding-top: 0.75rem;
 	}
 
 	.history-item {
