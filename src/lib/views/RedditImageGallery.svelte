@@ -28,9 +28,9 @@
 
 	let fullScreenPost = $state<RedditPost | null>(null)
 	let currentGalleryIndex = $state(0)
-	let allPosts = $state(posts)
-	let nextAfter = $state(initialAfter)
-	let hasMore = $state(initialHasMore)
+	let allPosts = $state<RedditPost[]>([])
+	let nextAfter = $state<string | undefined>(undefined)
+	let hasMore = $state(false)
 	let isLoading = $state(false)
 
 	// Sync allPosts with posts prop when navigating to new subreddit

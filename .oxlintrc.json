@@ -6,7 +6,8 @@
 		"perf": "error"
 	},
 	"rules": {
-		"no-unsafe-type-assertion": "off"
+		"no-unsafe-type-assertion": "off",
+		"typescript/no-deprecated": "error"
 	},
 	"env": {
 		"browser": true

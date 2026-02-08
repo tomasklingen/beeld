@@ -1,21 +1,29 @@
 <script>
-	import Header from './Header.svelte'
+	import Sidebar from './Sidebar.svelte'
 	import './styles.css'
 </script>
 
 <div class="app">
-	<Header />
-
-	<main>
-		<slot />
-	</main>
+	<Sidebar />
+	<div class="main-container">
+		<main>
+			<slot />
+		</main>
+	</div>
 </div>
 
 <style>
 	.app {
 		display: flex;
-		flex-direction: column;
 		min-height: 100vh;
+	}
+
+	.main-container {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		margin-left: var(--sidebar-width, 250px);
+		transition: margin-left 0.3s ease;
 	}
 
 	main {
