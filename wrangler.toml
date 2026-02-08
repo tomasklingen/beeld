@@ -1,0 +1,5 @@
+name = "beeld"
+compatibility_date = "2026-02-05"
+
+[site]
+bucket = ".svelte-kit/cloudflare"
