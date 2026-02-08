@@ -1,10 +1,26 @@
 <script lang="ts">
-	import { getGalleryImageUrl } from '$lib/RedditService'
+	import {
+		fetchListing,
+		getGalleryImageUrl,
+		type ListPeriod,
+		type ListSorting,
+		type ListingRequest,
+	} from '$lib/RedditService'
 	import type { RedditPost } from '$lib/types/reddit'
 	import { hasMediaContent } from '$lib/types/reddit'
 	import Image from './Image.svelte'
 	import Post from './Post.svelte'
 	import PostDescription from './PostDescription.svelte'
+
+	const PERIODS: ListPeriod[] = ['hour', 'day', 'week', 'month', 'year', 'all']
+	const PERIOD_LABELS: Record<ListPeriod, string> = {
+		hour: 'past hour',
+		day: 'today',
+		week: 'this week',
+		month: 'this month',
+		year: 'this year',
+		all: 'all time',
+	}
 
 	let {
 		posts,
@@ -14,7 +30,9 @@
 		showUsername = true,
 		initialAfter = undefined,
 		initialHasMore = false,
-		loadMoreUrl,
+		source,
+		sorting = 'top',
+		t = 'week',
 	}: {
 		posts: RedditPost[]
 		title: string
@@ -23,7 +41,9 @@
 		showUsername?: boolean
 		initialAfter?: string | undefined
 		initialHasMore?: boolean
-		loadMoreUrl: string
+		source: Pick<ListingRequest, 'subReddit' | 'username'>
+		sorting?: ListSorting
+		t?: ListPeriod
 	} = $props()
 
 	let fullScreenPost = $state<RedditPost | null>(null)
@@ -32,18 +52,32 @@
 	let nextAfter = $state<string | undefined>(undefined)
 	let hasMore = $state(false)
 	let isLoading = $state(false)
+	let reachedEnd = $state(false)
+	let loadError = $state(false)
+	let currentPeriod = $state<ListPeriod>('week')
+
+	const showPeriod = $derived(sorting === 'top')
+	const nextPeriod = $derived.by<ListPeriod | null>(() => {
+		const idx = PERIODS.indexOf(currentPeriod)
+		return idx < PERIODS.length - 1 ? PERIODS[idx + 1] : null
+	})
 
 	// Sync allPosts with posts prop when navigating to new subreddit
 	$effect(() => {
 		allPosts = posts
 		nextAfter = initialAfter
 		hasMore = initialHasMore
+		reachedEnd = false
+		loadError = false
+		currentPeriod = t
 	})
 
 	let sectionElement = $state<HTMLElement>()
 	let columnCount = $state(5)
 	let columns = $state<RedditPost[][]>([])
 	let resizeTimeout = 0
+	let scrollSentinel = $state<HTMLElement>()
+	let observer: IntersectionObserver | undefined = undefined
 
 	// Update column count on mount
 	$effect(() => {
@@ -97,33 +131,55 @@
 		console.table(typeCounts)
 	})
 
+	const fetchPosts = (after?: string) =>
+		fetchListing({
+			...source,
+			sorting,
+			t: currentPeriod,
+			limit: 30,
+			after,
+		})
+
 	const loadMore = async () => {
-		if (isLoading || !hasMore || !nextAfter) return
+		if (isLoading || !hasMore || !nextAfter || loadError) return
 
 		isLoading = true
 		try {
-			const params = new URLSearchParams({
-				after: nextAfter,
-				limit: '30',
-			})
-			const response = await fetch(`${loadMoreUrl}&${params}`)
-			if (!response.ok) {
-				throw new Error(`Failed to load more posts: ${response.statusText}`)
-			}
-
-			const data = await response.json()
-			if (data.error) {
-				throw new Error(data.error)
-			}
-
+			const data = await fetchPosts(nextAfter)
 			allPosts = [...allPosts, ...data.posts]
 			nextAfter = data.after
 			hasMore = data.hasMore
+			if (!data.hasMore) reachedEnd = true
 		} catch (error) {
 			console.error('Error loading more posts:', error)
+			loadError = true
+			hasMore = false
 		} finally {
 			isLoading = false
 		}
+	}
+
+	const switchPeriod = async (period: ListPeriod) => {
+		currentPeriod = period
+		isLoading = true
+		reachedEnd = false
+		loadError = false
+
+		try {
+			const data = await fetchPosts()
+			allPosts = data.posts
+			nextAfter = data.after
+			hasMore = data.hasMore
+			if (!data.hasMore) reachedEnd = true
+		} catch (error) {
+			console.error('Error switching period:', error)
+			loadError = true
+			hasMore = false
+		} finally {
+			isLoading = false
+		}
+
+		window.scrollTo({ top: 0, behavior: 'smooth' })
 	}
 
 	const onPostClick = (post: RedditPost) => {
@@ -224,9 +280,38 @@
 			}
 		}
 	}
+
+	// Setup infinite scroll observer
+	$effect(() => {
+		if (scrollSentinel && hasMore) {
+			observer = new IntersectionObserver(
+				(entries) => {
+					const entry = entries[0]
+					if (entry.isIntersecting && !isLoading && hasMore && nextAfter) {
+						loadMore()
+					}
+				},
+				{
+					rootMargin: '100px',
+				}
+			)
+
+			observer.observe(scrollSentinel)
+
+			return () => {
+				observer?.disconnect()
+			}
+		}
+		return undefined
+	})
 </script>
 
-<h1><a href={url}>{title}</a></h1>
+<header class="page-header">
+	<h1><a href={url}>{title}</a></h1>
+	{#if showPeriod}
+		<span class="period-label">{PERIOD_LABELS[currentPeriod]}</span>
+	{/if}
+</header>
 <section bind:this={sectionElement}>
 	{#each columns as column}
 		<div class="column">
@@ -240,15 +325,37 @@
 </section>
 
 {#if hasMore}
-	<div class="load-more-container">
-		<button class="load-more-btn" onclick={loadMore} disabled={isLoading}>
-			{#if isLoading}
-				Loading...
-			{:else}
-				Load More
-			{/if}
-		</button>
+	<div class="scroll-sentinel" bind:this={scrollSentinel}>
+		{#if isLoading}
+			<div class="loading-indicator">Loading...</div>
+		{/if}
 	</div>
+{:else if loadError}
+	<div class="end-indicator">
+		<span class="end-line"></span>
+		<span class="end-text">Failed to load more</span>
+		<span class="end-line"></span>
+	</div>
+{:else if reachedEnd}
+	{@const next = nextPeriod}
+	<div class="end-indicator">
+		<span class="end-line"></span>
+		<span class="end-text">
+			{#if next}
+				That's all for {PERIOD_LABELS[currentPeriod]}
+			{:else}
+				You've reached the end
+			{/if}
+		</span>
+		<span class="end-line"></span>
+	</div>
+	{#if next}
+		<div class="next-period">
+			<button class="next-period-btn" onclick={() => switchPeriod(next)}>
+				Browse top of {PERIOD_LABELS[next]}
+			</button>
+		</div>
+	{/if}
 {/if}
 
 <svelte:window
@@ -365,6 +472,18 @@
 		overflow-y: hidden;
 	}
 
+	.page-header {
+		display: flex;
+		align-items: baseline;
+		justify-content: center;
+		gap: 0.75rem;
+	}
+
+	.period-label {
+		color: #777;
+		font-size: 1rem;
+	}
+
 	.post {
 		display: inline-block;
 		margin-bottom: 2em;
@@ -401,30 +520,61 @@
 		min-width: 25em;
 	}
 
-	.load-more-container {
+	.scroll-sentinel {
 		display: flex;
 		justify-content: center;
+		align-items: center;
+		min-height: 100px;
 		margin: 2rem 0;
 	}
 
-	.load-more-btn {
-		padding: 0.75rem 2rem;
-		background: #1976d2;
-		color: white;
-		border: none;
+	.loading-indicator {
+		padding: 1rem 2rem;
+		color: #666;
+		font-size: 1rem;
+	}
+
+	.end-indicator {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin: 3rem 2rem;
+		color: #555;
+		font-size: 0.85rem;
+	}
+
+	.end-line {
+		flex: 1;
+		height: 1px;
+		background: #333;
+	}
+
+	.end-text {
+		white-space: nowrap;
+	}
+
+	.next-period {
+		display: flex;
+		justify-content: center;
+		margin: 1.5rem 0 3rem;
+	}
+
+	.next-period-btn {
+		padding: 0.6rem 1.5rem;
+		background: transparent;
+		color: #aaa;
+		border: 1px solid #444;
 		border-radius: 4px;
 		cursor: pointer;
-		font-size: 1rem;
-		transition: background 0.2s;
+		font-size: 0.9rem;
+		transition:
+			border-color 0.2s,
+			color 0.2s;
 	}
 
-	.load-more-btn:hover:not(:disabled) {
-		background: #1565c0;
-	}
-
-	.load-more-btn:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
+	.next-period-btn:hover {
+		border-color: #888;
+		color: #ddd;
 	}
 
 	.gallery-container {

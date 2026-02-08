@@ -13,5 +13,5 @@
 	url={`https://old.reddit.com/u/${data.username}`}
 	initialAfter={data.after}
 	initialHasMore={data.hasMore}
-	loadMoreUrl={`/api/reddit?username=${encodeURIComponent(data.username)}`}
+	source={{ username: data.username }}
 />

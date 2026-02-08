@@ -1,8 +1,9 @@
 import type { LegacyRedditPost, RedditPost } from './types/reddit'
 
-type ListPeriod = 'hour' | 'day' | 'week' | 'month' | 'year' | 'all'
-type ListSorting = 'hot' | 'top' | 'new' | 'rising' | 'best'
-interface RedditRequest {
+export type ListPeriod = 'hour' | 'day' | 'week' | 'month' | 'year' | 'all'
+export type ListSorting = 'hot' | 'top' | 'new' | 'rising' | 'best'
+
+export interface ListingRequest {
 	sorting?: ListSorting
 	limit?: number
 	username?: string
@@ -11,13 +12,14 @@ interface RedditRequest {
 	after?: string
 }
 
+export interface ListingResult {
+	posts: RedditPost[]
+	after?: string
+	hasMore: boolean
+}
+
 type RedditResponse =
-	| {
-			posts: RedditPost[]
-			after?: string
-			hasMore: boolean
-			error: null
-	  }
+	| (ListingResult & { error: null })
 	| {
 			error: Error
 	  }
@@ -135,7 +137,7 @@ function createCache(): Cache {
 
 export function createRedditService(fetchImpl: typeof fetch = fetch) {
 	const cache = createCache()
-	async function getListing(r: RedditRequest): Promise<RedditResponse> {
+	async function getListing(r: ListingRequest): Promise<RedditResponse> {
 		const { sorting = 'top', limit = 30, username, subReddit, t = 'week', after } = r
 
 		const listType = subReddit
@@ -197,6 +199,36 @@ export function createRedditService(fetchImpl: typeof fetch = fetch) {
 	return {
 		getListing,
 	}
+}
+
+/**
+ * Client-side API: fetches listings through the internal /api/reddit proxy.
+ * Use in page loaders and components — keeps URL construction and response
+ * typing in one place.
+ */
+export async function fetchListing(
+	req: ListingRequest,
+	fetchImpl: typeof fetch = fetch
+): Promise<ListingResult> {
+	const params = new URLSearchParams()
+	if (req.subReddit) params.set('subReddit', req.subReddit)
+	if (req.username) params.set('username', req.username)
+	if (req.sorting) params.set('sorting', req.sorting)
+	if (req.t) params.set('t', req.t)
+	if (req.limit) params.set('limit', req.limit.toString())
+	if (req.after) params.set('after', req.after)
+
+	const response = await fetchImpl(`/api/reddit?${params}`)
+	if (!response.ok) {
+		throw new Error(`Failed to load posts: ${response.statusText}`)
+	}
+
+	const data = await response.json()
+	if (data.error) {
+		throw new Error(data.error)
+	}
+
+	return { posts: data.posts, after: data.after, hasMore: data.hasMore }
 }
 
 // Legacy utility functions - updated to work with ADT
