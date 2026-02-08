@@ -2,7 +2,7 @@ import { browser } from '$app/environment'
 import { writable } from 'svelte/store'
 
 const STORAGE_KEY = 'beeld.reddit.visitedSubs'
-const MAX_ITEMS = 8
+const MAX_ITEMS = 5
 
 export type SubredditHistoryItem = {
 	sub: string

@@ -30,6 +30,19 @@
 		},
 	]
 
+	// Build a lookup from href path (without /r/ prefix) to friendly label
+	const pinnedByPath = new Map(
+		pinnedLinks.map((link) => [link.href.replace('/r/', '').toLowerCase(), link.label])
+	)
+
+	const filteredRecents = $derived(
+		$visitedSubs.filter((item) => !pinnedByPath.has(item.sub.toLowerCase()))
+	)
+
+	function recentLabel(sub: string): string {
+		return pinnedByPath.get(sub.toLowerCase()) ?? `/r/${sub}`
+	}
+
 	import { browser } from '$app/environment'
 
 	// Initialize from localStorage if available, default to true
@@ -117,20 +130,20 @@
 				{/each}
 			</ul>
 
-			{#if $visitedSubs.length > 0}
+			{#if filteredRecents.length > 0}
 				<h2 class="history-header">Recent</h2>
 				<ul>
-					{#each $visitedSubs as item (item.sub)}
+					{#each filteredRecents as item (item.sub)}
 						<li
 							class="history-item"
 							aria-current={page.url.pathname === `/r/${item.sub}` ? 'page' : undefined}
 						>
-							<a href={`/r/${item.sub}`}>/r/{item.sub}</a>
+							<a href={`/r/${item.sub}`}>{recentLabel(item.sub)}</a>
 							<button
 								type="button"
 								class="remove-history"
 								onclick={() => removeVisitedSub(item.sub)}
-								aria-label={`Remove /r/${item.sub} from recent subreddits`}
+								aria-label={`Remove ${recentLabel(item.sub)} from recent subreddits`}
 							>
 								×
 							</button>
@@ -181,7 +194,6 @@
 
 	.listing-controls {
 		display: flex;
-		flex-direction: column;
 		gap: var(--space-xs);
 		padding: var(--space-sm) var(--space-md);
 		border-bottom: var(--border-thin) solid var(--overlay-white-medium);
@@ -189,26 +201,25 @@
 
 	.listing-controls label {
 		display: flex;
-		align-items: center;
-		gap: var(--space-xs);
+		flex-direction: column;
+		gap: 0.2rem;
+		flex: 1;
 	}
 
 	.control-label {
-		font-size: var(--font-size-xs);
-		font-weight: 700;
+		font-size: 0.6rem;
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
-		opacity: var(--opacity-medium);
-		min-width: 3rem;
+		opacity: var(--opacity-subtle);
 	}
 
 	.listing-controls select {
-		flex: 1;
+		width: 100%;
 		background: var(--overlay-white-light);
 		color: var(--color-text);
 		border: var(--border-thin) solid var(--overlay-white-strong);
 		border-radius: var(--radius-base);
-		padding: 0.35rem var(--space-xs);
+		padding: 0.3rem var(--space-xs);
 		font-size: var(--font-size-sm);
 		cursor: pointer;
 	}
@@ -274,15 +285,14 @@
 	}
 
 	.history-header {
-		font-size: var(--font-size-xs);
-		font-weight: 700;
+		font-size: 0.6rem;
+		font-weight: normal;
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
-		padding: 0 var(--space-md);
-		margin: var(--space-sm) 0 0.25rem 0;
-		opacity: var(--opacity-medium);
-		border-top: var(--border-thin) solid var(--overlay-white-medium);
-		padding-top: var(--space-sm);
+		padding: var(--space-sm) var(--space-md) 0.25rem;
+		margin: var(--space-xs) 0 0 0;
+		opacity: var(--opacity-subtle);
+		border-top: var(--border-thin) solid var(--overlay-white-light);
 	}
 
 	.history-item {
