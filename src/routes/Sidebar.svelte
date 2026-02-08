@@ -14,12 +14,41 @@
 		{ href: '/r/Pareidolia', label: '/r/Pareidolia' },
 	]
 
-	let isOpen = $state(true)
+	import { browser } from '$app/environment'
+
+	// Initialize from localStorage if available, default to true
+	let isOpen = $state(browser ? localStorage.getItem('sidebar-open') !== 'false' : true)
 
 	function toggleSidebar() {
 		isOpen = !isOpen
 		document.documentElement.style.setProperty('--sidebar-width', isOpen ? '250px' : '40px')
+		if (browser) {
+			localStorage.setItem('sidebar-open', String(isOpen))
+		}
 	}
+
+	// Set initial CSS variable
+	$effect(() => {
+		if (browser) {
+			document.documentElement.style.setProperty('--sidebar-width', isOpen ? '250px' : '40px')
+		}
+	})
+
+	$effect(() => {
+		function handleKeydown(event: KeyboardEvent) {
+			// Cmd+\ (Mac) or Ctrl+\ (Windows/Linux)
+			if ((event.metaKey || event.ctrlKey) && event.key === '\\') {
+				event.preventDefault()
+				toggleSidebar()
+			}
+		}
+
+		window.addEventListener('keydown', handleKeydown)
+
+		return () => {
+			window.removeEventListener('keydown', handleKeydown)
+		}
+	})
 </script>
 
 <aside class="sidebar" class:open={isOpen}>
