@@ -433,7 +433,7 @@
 
 	.post {
 		display: inline-block;
-		margin-bottom: 2em;
+		margin-bottom: var(--space-lg);
 		width: 100%;
 	}
 
@@ -441,7 +441,7 @@
 		position: fixed;
 		top: 0;
 		left: 0;
-		background: rgba(0, 0, 0, 0.8);
+		background: var(--overlay-black-strong);
 		backdrop-filter: blur(10px);
 		height: 100%;
 		width: 100%;
@@ -458,7 +458,7 @@
 
 	section {
 		display: flex;
-		gap: 1rem;
+		gap: var(--space-md);
 		align-items: flex-start;
 	}
 
@@ -472,22 +472,22 @@
 		justify-content: center;
 		align-items: center;
 		min-height: 100px;
-		margin: 2rem 0;
+		margin: var(--space-lg) 0;
 	}
 
 	.loading-indicator {
-		padding: 1rem 2rem;
+		padding: var(--space-md) var(--space-lg);
 		color: #666;
-		font-size: 1rem;
+		font-size: var(--font-size-md);
 	}
 
 	.end-indicator {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
-		margin: 3rem 2rem;
+		gap: var(--space-md);
+		margin: var(--space-xl) var(--space-lg);
 		color: #555;
-		font-size: 0.85rem;
+		font-size: var(--font-size-sm);
 	}
 
 	.end-line {
@@ -503,7 +503,7 @@
 	.next-period {
 		display: flex;
 		justify-content: center;
-		margin: 1.5rem 0 3rem;
+		margin: 1.5rem 0 var(--space-xl);
 	}
 
 	.next-period-btn {
@@ -511,12 +511,12 @@
 		background: transparent;
 		color: #aaa;
 		border: 1px solid #444;
-		border-radius: 4px;
+		border-radius: var(--radius-base);
 		cursor: pointer;
-		font-size: 0.9rem;
+		font-size: var(--font-size-base);
 		transition:
-			border-color 0.2s,
-			color 0.2s;
+			border-color var(--duration-fast),
+			color var(--duration-fast);
 	}
 
 	.next-period-btn:hover {
@@ -556,18 +556,18 @@
 		transform: translateY(-50%);
 		width: 110px;
 		height: 160px;
-		opacity: 0.7;
+		opacity: var(--opacity-medium);
 		overflow: hidden;
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		pointer-events: auto;
 		cursor: pointer;
-		transition: opacity 0.2s ease;
-		background: rgba(0, 0, 0, 0.5);
+		transition: opacity var(--duration-fast) ease;
+		background: var(--overlay-black-light);
 		z-index: 10;
 	}
 
 	.gallery-preview:hover {
-		opacity: 0.9;
+		opacity: var(--opacity-strong);
 	}
 
 	.gallery-preview-left {
@@ -597,11 +597,11 @@
 		bottom: 20px;
 		left: 50%;
 		transform: translateX(-50%);
-		background: rgba(0, 0, 0, 0.7);
+		background: var(--overlay-black-medium);
 		color: white;
-		padding: 8px 16px;
-		border-radius: 20px;
-		font-size: 14px;
+		padding: var(--space-xs) var(--space-md);
+		border-radius: var(--radius-pill);
+		font-size: var(--font-size-sm);
 		backdrop-filter: blur(10px);
 	}
 </style>

@@ -127,7 +127,7 @@
 		height: 100%;
 		object-fit: contain;
 		opacity: 0;
-		transition: opacity 0.5s ease-out;
+		transition: opacity var(--duration-slow) ease-out;
 	}
 
 	img.absolute {
@@ -162,12 +162,12 @@
 	}
 
 	.error-icon {
-		font-size: 2rem;
-		margin-bottom: 0.5rem;
+		font-size: var(--font-size-lg);
+		margin-bottom: var(--space-xs);
 	}
 
 	.error-text {
-		font-size: 0.8rem;
+		font-size: var(--font-size-sm);
 		font-weight: 500;
 	}
 </style>

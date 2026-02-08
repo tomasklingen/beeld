@@ -80,13 +80,13 @@
 
 	.gallery-indicator {
 		position: absolute;
-		bottom: 8px;
-		right: 8px;
-		background: rgba(0, 0, 0, 0.7);
+		bottom: var(--space-xs);
+		right: var(--space-xs);
+		background: var(--overlay-black-medium);
 		color: white;
-		padding: 4px 6px;
-		border-radius: 4px;
-		font-size: 0.8em;
+		padding: var(--space-xs);
+		border-radius: var(--radius-base);
+		font-size: var(--font-size-sm);
 		pointer-events: none;
 	}
 </style>

@@ -30,7 +30,7 @@
 
 <style>
 	.post-description {
-		font-size: 0.7em;
+		font-size: var(--font-size-xs);
 	}
 
 	.post-description.fullscreen {
@@ -39,9 +39,9 @@
 		left: 50%;
 		transform: translateX(-50%);
 		color: white;
-		padding: 12px 20px;
-		border-radius: 8px;
-		font-size: 14px;
+		padding: var(--space-sm) var(--space-md);
+		border-radius: var(--radius-md);
+		font-size: var(--font-size-sm);
 		max-width: 90%;
 		text-align: center;
 		z-index: 1002;

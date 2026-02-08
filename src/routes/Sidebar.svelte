@@ -149,29 +149,29 @@
 		left: 0;
 		height: 100vh;
 		background: var(--color-bg-2);
-		transition: width 0.3s ease;
-		width: var(--sidebar-width, 250px);
+		transition: width var(--duration-normal) ease;
+		width: var(--sidebar-width);
 		overflow-y: auto;
 		overflow-x: hidden;
 		z-index: 1000;
-		box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+		box-shadow: 2px 0 5px var(--overlay-white-medium);
 	}
 
 	.toggle-btn {
 		position: sticky;
 		top: 0;
-		width: 40px;
-		height: 40px;
+		width: var(--sidebar-width-collapsed);
+		height: var(--sidebar-width-collapsed);
 		background: var(--color-bg-2);
 		border: none;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 1.2rem;
+		font-size: var(--font-size-lg);
 		color: var(--color-text);
 		z-index: 1;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		border-bottom: var(--border-thin) solid var(--overlay-white-medium);
 	}
 
 	.toggle-btn:hover {
@@ -182,43 +182,43 @@
 	.listing-controls {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem 1rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		gap: var(--space-xs);
+		padding: var(--space-sm) var(--space-md);
+		border-bottom: var(--border-thin) solid var(--overlay-white-medium);
 	}
 
 	.listing-controls label {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--space-xs);
 	}
 
 	.control-label {
-		font-size: 0.75rem;
+		font-size: var(--font-size-xs);
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
-		opacity: 0.7;
+		opacity: var(--opacity-medium);
 		min-width: 3rem;
 	}
 
 	.listing-controls select {
 		flex: 1;
-		background: rgba(255, 255, 255, 0.05);
+		background: var(--overlay-white-light);
 		color: var(--color-text);
-		border: 1px solid rgba(255, 255, 255, 0.15);
-		border-radius: 4px;
-		padding: 0.35rem 0.5rem;
-		font-size: 0.85rem;
+		border: var(--border-thin) solid var(--overlay-white-strong);
+		border-radius: var(--radius-base);
+		padding: 0.35rem var(--space-xs);
+		font-size: var(--font-size-sm);
 		cursor: pointer;
 	}
 
 	.listing-controls select:hover {
-		border-color: rgba(255, 255, 255, 0.3);
+		border-color: var(--overlay-white-hover);
 	}
 
 	nav {
-		padding: 0.5rem 0;
+		padding: var(--space-xs) 0;
 	}
 
 	ul {
@@ -237,7 +237,7 @@
 		left: 0;
 		top: 0;
 		bottom: 0;
-		width: 3px;
+		width: var(--border-indicator);
 		background: var(--color-theme-1);
 	}
 
@@ -247,15 +247,15 @@
 
 	li a {
 		display: block;
-		padding: 0.75rem 1rem;
+		padding: var(--space-sm) var(--space-md);
 		color: var(--color-text);
 		text-decoration: none;
-		transition: all 0.2s ease;
-		font-size: 0.9rem;
+		transition: all var(--duration-fast) ease;
+		font-size: var(--font-size-base);
 	}
 
 	li a:hover {
-		background: rgba(255, 255, 255, 0.05);
+		background: var(--overlay-white-light);
 		color: var(--color-theme-1);
 	}
 
@@ -265,8 +265,8 @@
 		justify-content: center;
 		width: 1.2em;
 		height: 1.2em;
-		border-radius: 3px;
-		background: rgba(255, 255, 255, 0.1);
+		border-radius: var(--radius-sm);
+		background: var(--overlay-white-medium);
 		font-size: 0.7em;
 		font-weight: 700;
 		margin-right: 0.4rem;
@@ -274,15 +274,15 @@
 	}
 
 	.history-header {
-		font-size: 0.75rem;
+		font-size: var(--font-size-xs);
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
-		padding: 0 1rem;
-		margin: 0.75rem 0 0.25rem 0;
-		opacity: 0.7;
-		border-top: 1px solid rgba(255, 255, 255, 0.1);
-		padding-top: 0.75rem;
+		padding: 0 var(--space-md);
+		margin: var(--space-sm) 0 0.25rem 0;
+		opacity: var(--opacity-medium);
+		border-top: var(--border-thin) solid var(--overlay-white-medium);
+		padding-top: var(--space-sm);
 	}
 
 	.history-item {
@@ -300,11 +300,11 @@
 		background: transparent;
 		color: var(--color-text);
 		cursor: pointer;
-		font-size: 1.2rem;
+		font-size: var(--font-size-lg);
 		line-height: 1;
-		padding: 0.75rem 1rem;
-		opacity: 0.5;
-		transition: all 0.2s ease;
+		padding: var(--space-sm) var(--space-md);
+		opacity: var(--opacity-subtle);
+		transition: all var(--duration-fast) ease;
 	}
 
 	.remove-history:hover {
