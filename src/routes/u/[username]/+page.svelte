@@ -14,4 +14,6 @@
 	initialAfter={data.after}
 	initialHasMore={data.hasMore}
 	source={{ username: data.username }}
+	sorting={data.sorting}
+	t={data.t}
 />

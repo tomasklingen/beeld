@@ -3,6 +3,34 @@ import type { LegacyRedditPost, RedditPost } from './types/reddit'
 export type ListPeriod = 'hour' | 'day' | 'week' | 'month' | 'year' | 'all'
 export type ListSorting = 'hot' | 'top' | 'new' | 'rising' | 'best'
 
+export const DEFAULT_SORTING: ListSorting = 'top'
+export const DEFAULT_PERIOD: ListPeriod = 'week'
+
+export const PERIODS: ListPeriod[] = ['hour', 'day', 'week', 'month', 'year', 'all']
+export const PERIOD_LABELS: Record<ListPeriod, string> = {
+	hour: 'past hour',
+	day: 'today',
+	week: 'this week',
+	month: 'this month',
+	year: 'this year',
+	all: 'all time',
+}
+
+export const SORTINGS: ListSorting[] = ['hot', 'top', 'new', 'rising', 'best']
+
+/** Parse sorting and period from URL search params, falling back to defaults. */
+export function parseListingParams(searchParams: URLSearchParams): {
+	sorting: ListSorting
+	t: ListPeriod
+} {
+	const sorting = searchParams.get('sorting')
+	const t = searchParams.get('t')
+	return {
+		sorting: SORTINGS.includes(sorting as ListSorting) ? (sorting as ListSorting) : DEFAULT_SORTING,
+		t: PERIODS.includes(t as ListPeriod) ? (t as ListPeriod) : DEFAULT_PERIOD,
+	}
+}
+
 export interface ListingRequest {
 	sorting?: ListSorting
 	limit?: number

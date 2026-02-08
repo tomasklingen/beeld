@@ -1,11 +1,16 @@
 <script lang="ts">
 	import { page } from '$app/state'
+	import { PERIOD_LABELS, SORTINGS, parseListingParams } from '$lib/RedditService'
+	import { updateSearchParams } from '$lib/navigation'
 	import { removeVisitedSub, visitedSubs } from '$lib/stores/redditHistory'
 
 	type LinkItem = {
 		href: string
 		label: string
 	}
+
+	const currentParams = $derived(parseListingParams(page.url.searchParams))
+	const showPeriod = $derived(currentParams.sorting === 'top')
 
 	const pinnedSubs: LinkItem[] = [
 		{ href: '/r/itookapicture', label: '/r/itookapicture' },
@@ -57,6 +62,33 @@
 	</button>
 
 	{#if isOpen}
+		<div class="listing-controls">
+			<label>
+				<span class="control-label">Sort</span>
+				<select
+					value={currentParams.sorting}
+					onchange={(e) => updateSearchParams({ sorting: (e.target as HTMLSelectElement).value })}
+				>
+					{#each SORTINGS as s}
+						<option value={s}>{s}</option>
+					{/each}
+				</select>
+			</label>
+			{#if showPeriod}
+				<label>
+					<span class="control-label">Period</span>
+					<select
+						value={currentParams.t}
+						onchange={(e) => updateSearchParams({ t: (e.target as HTMLSelectElement).value })}
+					>
+						{#each Object.entries(PERIOD_LABELS) as [value, label]}
+							<option {value}>{label}</option>
+						{/each}
+					</select>
+				</label>
+			{/if}
+		</div>
+
 		<nav>
 			<h2>Subreddits</h2>
 			<ul>
@@ -127,6 +159,44 @@
 	.toggle-btn:hover {
 		background: var(--color-theme-1);
 		color: white;
+	}
+
+	.listing-controls {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.listing-controls label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.control-label {
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		opacity: 0.7;
+		min-width: 3rem;
+	}
+
+	.listing-controls select {
+		flex: 1;
+		background: rgba(255, 255, 255, 0.05);
+		color: var(--color-text);
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 4px;
+		padding: 0.35rem 0.5rem;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+
+	.listing-controls select:hover {
+		border-color: rgba(255, 255, 255, 0.3);
 	}
 
 	nav {

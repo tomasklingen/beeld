@@ -1,26 +1,19 @@
 <script lang="ts">
 	import {
+		PERIODS,
+		PERIOD_LABELS,
 		fetchListing,
 		getGalleryImageUrl,
 		type ListPeriod,
 		type ListSorting,
 		type ListingRequest,
 	} from '$lib/RedditService'
+	import { updateSearchParams } from '$lib/navigation'
 	import type { RedditPost } from '$lib/types/reddit'
 	import { hasMediaContent } from '$lib/types/reddit'
 	import Image from './Image.svelte'
 	import Post from './Post.svelte'
 	import PostDescription from './PostDescription.svelte'
-
-	const PERIODS: ListPeriod[] = ['hour', 'day', 'week', 'month', 'year', 'all']
-	const PERIOD_LABELS: Record<ListPeriod, string> = {
-		hour: 'past hour',
-		day: 'today',
-		week: 'this week',
-		month: 'this month',
-		year: 'this year',
-		all: 'all time',
-	}
 
 	let {
 		posts,
@@ -54,22 +47,19 @@
 	let isLoading = $state(false)
 	let reachedEnd = $state(false)
 	let loadError = $state(false)
-	let currentPeriod = $state<ListPeriod>('week')
 
-	const showPeriod = $derived(sorting === 'top')
 	const nextPeriod = $derived.by<ListPeriod | null>(() => {
-		const idx = PERIODS.indexOf(currentPeriod)
+		const idx = PERIODS.indexOf(t)
 		return idx < PERIODS.length - 1 ? PERIODS[idx + 1] : null
 	})
 
-	// Sync allPosts with posts prop when navigating to new subreddit
+	// Sync allPosts with props when navigating or when URL params change
 	$effect(() => {
 		allPosts = posts
 		nextAfter = initialAfter
 		hasMore = initialHasMore
 		reachedEnd = false
 		loadError = false
-		currentPeriod = t
 	})
 
 	let sectionElement = $state<HTMLElement>()
@@ -131,21 +121,18 @@
 		console.table(typeCounts)
 	})
 
-	const fetchPosts = (after?: string) =>
-		fetchListing({
-			...source,
-			sorting,
-			t: currentPeriod,
-			limit: 30,
-			after,
-		})
-
 	const loadMore = async () => {
 		if (isLoading || !hasMore || !nextAfter || loadError) return
 
 		isLoading = true
 		try {
-			const data = await fetchPosts(nextAfter)
+			const data = await fetchListing({
+				...source,
+				sorting,
+				t,
+				limit: 30,
+				after: nextAfter,
+			})
 			allPosts = [...allPosts, ...data.posts]
 			nextAfter = data.after
 			hasMore = data.hasMore
@@ -157,29 +144,6 @@
 		} finally {
 			isLoading = false
 		}
-	}
-
-	const switchPeriod = async (period: ListPeriod) => {
-		currentPeriod = period
-		isLoading = true
-		reachedEnd = false
-		loadError = false
-
-		try {
-			const data = await fetchPosts()
-			allPosts = data.posts
-			nextAfter = data.after
-			hasMore = data.hasMore
-			if (!data.hasMore) reachedEnd = true
-		} catch (error) {
-			console.error('Error switching period:', error)
-			loadError = true
-			hasMore = false
-		} finally {
-			isLoading = false
-		}
-
-		window.scrollTo({ top: 0, behavior: 'smooth' })
 	}
 
 	const onPostClick = (post: RedditPost) => {
@@ -306,12 +270,7 @@
 	})
 </script>
 
-<header class="page-header">
-	<h1><a href={url}>{title}</a></h1>
-	{#if showPeriod}
-		<span class="period-label">{PERIOD_LABELS[currentPeriod]}</span>
-	{/if}
-</header>
+<h1><a href={url}>{title}</a></h1>
 <section bind:this={sectionElement}>
 	{#each columns as column}
 		<div class="column">
@@ -342,7 +301,7 @@
 		<span class="end-line"></span>
 		<span class="end-text">
 			{#if next}
-				That's all for {PERIOD_LABELS[currentPeriod]}
+				That's all for {PERIOD_LABELS[t]}
 			{:else}
 				You've reached the end
 			{/if}
@@ -351,7 +310,7 @@
 	</div>
 	{#if next}
 		<div class="next-period">
-			<button class="next-period-btn" onclick={() => switchPeriod(next)}>
+			<button class="next-period-btn" onclick={() => updateSearchParams({ t: next })}>
 				Browse top of {PERIOD_LABELS[next]}
 			</button>
 		</div>
@@ -470,18 +429,6 @@
 <style>
 	:global(body.modal-open) {
 		overflow-y: hidden;
-	}
-
-	.page-header {
-		display: flex;
-		align-items: baseline;
-		justify-content: center;
-		gap: 0.75rem;
-	}
-
-	.period-label {
-		color: #777;
-		font-size: 1rem;
 	}
 
 	.post {

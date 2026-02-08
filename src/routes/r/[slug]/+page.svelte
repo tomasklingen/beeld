@@ -24,4 +24,6 @@
 	initialAfter={data.after}
 	initialHasMore={data.hasMore}
 	source={{ subReddit: data.sub }}
+	sorting={data.sorting}
+	t={data.t}
 />
