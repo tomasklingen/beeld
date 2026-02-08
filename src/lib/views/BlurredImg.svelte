@@ -27,7 +27,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		filter: blur(0);
+		filter: blur(30px);
 		transition: all 1s ease-in-out;
 	}
 	img.blur {

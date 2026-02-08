@@ -146,13 +146,27 @@
 		}
 	}
 
+	let activePostId = $state<string | null>(null)
+
+	const startViewTransition = (update: () => void) => {
+		if (document.startViewTransition) {
+			document.startViewTransition(update)
+		} else {
+			update()
+		}
+	}
+
 	const onPostClick = (post: RedditPost) => {
-		console.log(post)
-		fullScreenPost = post
-		currentGalleryIndex = 0
+		activePostId = post.id
+		startViewTransition(() => {
+			fullScreenPost = post
+			currentGalleryIndex = 0
+		})
 	}
 	const onModalHide = () => {
-		fullScreenPost = null
+		startViewTransition(() => {
+			fullScreenPost = null
+		})
 	}
 
 	const getGalleryImages = (post: RedditPost) => {
@@ -205,7 +219,7 @@
 	const onKeydown = (e: KeyboardEvent) => {
 		switch (e.key) {
 			case 'Escape':
-				fullScreenPost = null
+				onModalHide()
 				break
 			case 'ArrowRight':
 				navigateGallery()
@@ -275,7 +289,12 @@
 	{#each columns as column}
 		<div class="column">
 			{#each column as post (post.id)}
-				<div class="post">
+				<div
+					class="post"
+					style:view-transition-name={activePostId === post.id && !fullScreenPost
+						? 'lightbox-image'
+						: 'none'}
+				>
 					<Post {post} {showSub} {showUsername} onclick={() => onPostClick(post)} />
 				</div>
 			{/each}
@@ -349,7 +368,7 @@
 		tabindex="0"
 		onkeydown={(e) => e.key === 'Enter' && onModalHide()}
 	>
-		<div class="modal-content">
+		<div class="modal-content" style:view-transition-name="lightbox-image">
 			{#if fullScreenPost.type === 'image'}
 				<Image src={fullScreenPost.url} alt={fullScreenPost.title} />
 			{:else if fullScreenPost.type === 'gallery'}
@@ -429,6 +448,12 @@
 <style>
 	:global(body.modal-open) {
 		overflow-y: hidden;
+	}
+
+	:global(::view-transition-old(lightbox-image)),
+	:global(::view-transition-new(lightbox-image)) {
+		animation-duration: var(--duration-normal);
+		animation-timing-function: ease;
 	}
 
 	.post {
