@@ -3,6 +3,17 @@ import type { LegacyRedditPost, RedditPost } from './types/reddit'
 export type ListPeriod = 'hour' | 'day' | 'week' | 'month' | 'year' | 'all'
 export type ListSorting = 'hot' | 'top' | 'new' | 'rising' | 'best'
 
+/**
+ * Decodes HTML entities in URLs from Reddit API responses
+ * Reddit often returns URLs with HTML-encoded ampersands (&amp; instead of &)
+ */
+function decodeHtmlEntities(url: string): string {
+	if (!url || typeof url !== 'string') {
+		return url
+	}
+	return url.replace(/&amp;/g, '&')
+}
+
 export const DEFAULT_SORTING: ListSorting = 'top'
 export const DEFAULT_PERIOD: ListPeriod = 'week'
 
@@ -75,9 +86,9 @@ function parseRedditPost(rawPost: LegacyRedditPost): RedditPost {
 		name: rawPost.name,
 		permalink: rawPost.permalink,
 		subreddit: rawPost.subreddit,
-		thumbnail: rawPost.thumbnail,
+		thumbnail: decodeHtmlEntities(rawPost.thumbnail),
 		title: rawPost.title,
-		url: rawPost.url,
+		url: decodeHtmlEntities(rawPost.url),
 	}
 
 	// Determine post type based on properties
@@ -289,7 +300,6 @@ export const getGalleryImageUrl = (post: RedditPost): string => {
 		return post.thumbnail
 	}
 
-	const decodedUrl = imageData.s.u.replace(/amp;/g, '')
-
-	return decodedUrl
+	// Decode HTML entities from gallery image URLs
+	return decodeHtmlEntities(imageData.s.u)
 }

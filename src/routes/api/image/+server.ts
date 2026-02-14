@@ -12,6 +12,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 	if (
 		!imageUrl.startsWith('https://i.redd.it/') &&
 		!imageUrl.startsWith('https://preview.redd.it/') &&
+		!imageUrl.startsWith('https://external-preview.redd.it/') &&
 		!imageUrl.includes('redditmedia.com')
 	) {
 		error(400, 'Invalid image URL - only Reddit CDN URLs are allowed')
@@ -20,12 +21,16 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 	try {
 		const response = await fetch(imageUrl, {
 			headers: {
-				'User-Agent': 'beeld-reddit-client/1.0',
+				'User-Agent':
+					'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+				Referer: 'https://www.reddit.com/',
 			},
 		})
 
 		if (!response.ok) {
-			console.error(`Failed to fetch image: ${response.status} ${response.statusText}`)
+			console.error(
+				`Failed to fetch image from ${imageUrl}: ${response.status} ${response.statusText}`
+			)
 			error(response.status, `Failed to fetch image: ${response.statusText}`)
 		}
 
@@ -53,7 +58,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 			},
 		})
 	} catch (err) {
-		console.error('Error fetching image:', err)
+		console.error(`Error fetching image from ${imageUrl}:`, err)
 		error(500, 'Failed to proxy image request')
 	}
 }

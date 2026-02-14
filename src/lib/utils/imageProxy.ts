@@ -9,6 +9,7 @@ export function needsProxy(url: string): boolean {
 	return (
 		url.startsWith('https://i.redd.it/') ||
 		url.startsWith('https://preview.redd.it/') ||
+		url.startsWith('https://external-preview.redd.it/') ||
 		url.includes('.thumbs.redditmedia.com')
 	)
 }
