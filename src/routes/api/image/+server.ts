@@ -22,7 +22,7 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		const response = await fetch(imageUrl, {
 			headers: {
 				'User-Agent':
-					'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+					'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36',
 				Referer: 'https://www.reddit.com/',
 			},
 		})
